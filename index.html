@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional Client Document Manager</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#0f172a;
+    color:white;
+    padding:15px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+.title{
+    text-align:center;
+    margin-bottom:25px;
+    color:#38bdf8;
+    font-size:32px;
+    font-weight:bold;
+}
+
+.form-box{
+    background:#1e293b;
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:25px;
+}
+
+input,select,textarea{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    margin-bottom:15px;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+}
+
+textarea{
+    resize:none;
+    height:90px;
+}
+
+.save-btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:#38bdf8;
+    color:black;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.save-btn:hover{
+    background:#0ea5e9;
+}
+
+.search-box{
+    margin-bottom:20px;
+}
+
+.table-wrapper{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:#1e293b;
+}
+
+th,td{
+    border:1px solid #334155;
+    padding:12px;
+    text-align:center;
+}
+
+th{
+    background:#38bdf8;
+    color:black;
+}
+
+.action-btn{
+    padding:8px 12px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    margin:2px;
+    font-weight:bold;
+}
+
+.view-btn{
+    background:green;
+    color:white;
+}
+
+.download-btn{
+    background:orange;
+    color:black;
+}
+
+.delete-btn{
+    background:red;
+    color:white;
+}
+
+.preview-img{
+    width:80px;
+    border-radius:6px;
+    margin-top:5px;
+}
+
+.file-link{
+    color:#38bdf8;
+    text-decoration:none;
+    display:block;
+    margin-top:5px;
+}
+
+@media(max-width:700px){
+
+    .title{
+        font-size:24px;
+    }
+
+    table{
+        font-size:13px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="title">
+Client Document Management System
+</div>
+
+<div class="form-box">
+
+<input type="text" id="clientName"
+placeholder="Client Name">
+
+<input type="text" id="clientAddress"
+placeholder="Client Address">
+
+<select id="fileType">
+
+<option value="">Select File Type</option>
+
+<option>GST File</option>
+
+<option>Audit File</option>
+
+<option>IT Return</option>
+
+<option>Invoice</option>
+
+<option>Trade License</option>
+
+<option>Stock Report</option>
+
+<option>Legal Documents</option>
+
+<option>Other</option>
+
+</select>
+
+<textarea id="details"
+placeholder="Document Details"></textarea>
+
+<input type="file" id="documents" multiple>
+
+<button class="save-btn"
+onclick="saveClient()">
+Save Documents
+</button>
+
+</div>
+
+<input type="text"
+id="searchBox"
+class="search-box"
+placeholder="Search Client Name..."
+onkeyup="searchClient()">
+
+<div class="table-wrapper">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>SL</th>
+
+<th>Client Name</th>
+
+<th>Address</th>
+
+<th>File Type</th>
+
+<th>Details</th>
+
+<th>Documents</th>
+
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tableBody">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+let serialNumber = 1;
+
+function saveClient(){
+
+    let name =
+    document.getElementById("clientName").value;
+
+    let address =
+    document.getElementById("clientAddress").value;
+
+    let type =
+    document.getElementById("fileType").value;
+
+    let details =
+    document.getElementById("details").value;
+
+    let files =
+    document.getElementById("documents").files;
+
+    if(name=="" || address=="" || type==""){
+
+        alert("Please fill all required fields");
+
+        return;
+
+    }
+
+    let table =
+    document.getElementById("tableBody");
+
+    let row = table.insertRow();
+
+    row.insertCell(0).innerHTML = serialNumber++;
+
+    row.insertCell(1).innerHTML = name;
+
+    row.insertCell(2).innerHTML = address;
+
+    row.insertCell(3).innerHTML = type;
+
+    row.insertCell(4).innerHTML = details;
+
+    let fileCell = row.insertCell(5);
+
+    let filesHTML = "";
+
+    if(files.length > 0){
+
+        for(let i=0;i<files.length;i++){
+
+            let file = files[i];
+
+            let fileURL =
+            URL.createObjectURL(file);
+
+            filesHTML += `
+
+            <div style="margin-bottom:15px;">
+
+            <a href="${fileURL}"
+            target="_blank"
+            class="file-link">
+
+            ${file.name}
+
+            </a>
+
+            <br>
+
+            <button class="action-btn view-btn"
+            onclick="window.open('${fileURL}')">
+
+            View
+
+            </button>
+
+            <a href="${fileURL}"
+            download="${file.name}">
+
+            <button class="action-btn download-btn">
+
+            Download
+
+            </button>
+
+            </a>
+
+            </div>
+
+            `;
+
+        }
+
+    }
+    else{
+
+        filesHTML = "No Documents";
+
+    }
+
+    fileCell.innerHTML = filesHTML;
+
+    let actionCell = row.insertCell(6);
+
+    actionCell.innerHTML = `
+
+    <button class="action-btn delete-btn"
+    onclick="deleteRow(this)">
+
+    Delete
+
+    </button>
+
+    `;
+
+    saveData();
+
+    document.getElementById("clientName").value="";
+
+    document.getElementById("clientAddress").value="";
+
+    document.getElementById("fileType").value="";
+
+    document.getElementById("details").value="";
+
+    document.getElementById("documents").value="";
+
+}
+
+function deleteRow(btn){
+
+    btn.parentElement.parentElement.remove();
+
+    saveData();
+
+}
+
+function searchClient(){
+
+    let input =
+    document.getElementById("searchBox")
+    .value.toLowerCase();
+
+    let rows =
+    document.getElementById("tableBody")
+    .getElementsByTagName("tr");
+
+    for(let i=0;i<rows.length;i++){
+
+        let td =
+        rows[i].getElementsByTagName("td")[1];
+
+        if(td){
+
+            let text =
+            td.textContent || td.innerText;
+
+            if(text.toLowerCase()
+            .indexOf(input) > -1){
+
+                rows[i].style.display = "";
+
+            }
+            else{
+
+                rows[i].style.display = "none";
+
+            }
+
+        }
+
+    }
+
+}
+
+function saveData(){
+
+    localStorage.setItem(
+        "clientDocuments",
+        document.getElementById("tableBody").innerHTML
+    );
+
+}
+
+window.onload = function(){
+
+    let savedData =
+    localStorage.getItem("clientDocuments");
+
+    if(savedData){
+
+        document.getElementById("tableBody")
+        .innerHTML = savedData;
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
